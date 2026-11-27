@@ -75,7 +75,8 @@
         .from('productos')
         .select('*')
         .eq('comercio_id', comercioActivo.id)
-        .order('orden', { ascending: true });
+        .order('orden', { ascending: true })
+        .order('id', { ascending: true });   // desempate fijo para que el orden no cambie entre cargas
 
       comercioActivo.productos = prods || [];
       try {
@@ -287,31 +288,35 @@
       mostrarToast(nuevoEstado ? 'Listo: vuelve a estar a la venta.' : 'Listo: marcado como agotado.');
     }
 
+    let _ordenOcupado = false;
     async function cambiarOrdenProducto(prodId, direccion) {
-      if (!comercioActivo || !comercioActivo.productos) return;
-      
-      const prods = [...comercioActivo.productos].sort((a, b) => (a.orden !== undefined ? a.orden : 0) - (b.orden !== undefined ? b.orden : 0));
+      if (_ordenOcupado || !comercioActivo || !comercioActivo.productos) return;
+      // Orden real de la lista (la que se ve), con los empates resueltos por la posición actual
+      const prods = [...comercioActivo.productos];
       const idx = prods.findIndex(p => p.id === prodId);
-
       if (idx === -1) return;
       const paso = direccion === 'arriba' ? -1 : 1;
-      let targetIdx = idx;
-      do { targetIdx += paso; } while (targetIdx >= 0 && targetIdx < prods.length && seccionDe(prods[targetIdx]) !== seccionDe(prods[idx]));
-      if (targetIdx < 0 || targetIdx >= prods.length) return;
+      let t = idx;
+      do { t += paso; } while (t >= 0 && t < prods.length && seccionDe(prods[t]) !== seccionDe(prods[idx]));
+      if (t < 0 || t >= prods.length) return;
+      [prods[idx], prods[t]] = [prods[t], prods[idx]];
 
-      const actual = prods[idx];
-      const objetivo = prods[targetIdx];
+      // Se renumera todo (0,1,2…): así nunca hay empates y el orden queda firme
+      const cambios = [];
+      prods.forEach((p, i) => { if (p.orden !== i) { p.orden = i; cambios.push(p); } });
+      comercioActivo.productos = prods;
 
-      const ordenActualTemp = actual.orden !== undefined ? actual.orden : idx;
-      const ordenObjetivoTemp = objetivo.orden !== undefined ? objetivo.orden : targetIdx;
+      const y = window.scrollY;
+      filtrarProductosComercioActual();
+      window.scrollTo(0, y);
+      if (window.lucide) lucide.createIcons();
 
-      actual.orden = ordenObjetivoTemp;
-      objetivo.orden = ordenActualTemp;
-
-      await _supabase.from('productos').update({ orden: actual.orden }).eq('id', actual.id);
-      await _supabase.from('productos').update({ orden: objetivo.orden }).eq('id', objetivo.id);
-
-      if (comercioActivo) abrirVistaComercio(comercioActivo.slug || comercioActivo.id, false);
+      _ordenOcupado = true;
+      try {
+        const res = await Promise.all(cambios.map(p => _supabase.from('productos').update({ orden: p.orden }).eq('id', p.id)));
+        if (res.some(r => r && r.error)) mostrarToast('No se pudo guardar el orden. Probá de nuevo.');
+      } catch (e) { mostrarToast('No se pudo guardar el orden. Probá de nuevo.'); }
+      _ordenOcupado = false;
     }
 
     function calcularAhorroPorcentualCombo(p) {

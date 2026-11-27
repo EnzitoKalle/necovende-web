@@ -300,6 +300,17 @@
       else boxMax.classList.remove('hidden');
     }
 
+    // Muestra u oculta sabores / cocción / talles según la categoría del comercio.
+    // Talles y colores quedan disponibles en todo comercio que no sea de gastronomía con sabores (así nunca "desaparece" la opción al editar).
+    function nvAplicarCajasCategoria(comercio, forzarVariantes) {
+      const subs = comercio?.subcategorias || comercio?.categorias || [comercio?.categoria];
+      const f = flagsDeSubcategorias(subs);
+      const mostrar = (id, si) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !si); };
+      mostrar('box-check-sabores-prod', f.sabores);
+      mostrar('box-check-coccion-prod', f.coccion);
+      mostrar('box-check-variantes-prod', f.talles || !f.sabores || !!forzarVariantes);
+    }
+
     async function prepararModalProducto(comercioId, nombreComercio) {
       const comercio = comerciosGlobales.find(c => c.id === comercioId);
       if (!comercio) return;
@@ -350,8 +361,7 @@
       if (esEmpanadas) boxCoccionProd.classList.remove('hidden');
       else boxCoccionProd.classList.add('hidden');
 
-      if (esComercioRetail) boxVariantesProd.classList.remove('hidden');
-      else boxVariantesProd.classList.add('hidden');
+      nvAplicarCajasCategoria(comercio, false);
 
       if (plan === 'ultra') boxSoloPromoWrapper.classList.remove('hidden');
       else boxSoloPromoWrapper.classList.add('hidden');
@@ -411,7 +421,7 @@
       const ocV = p.opciones_ocultas || {};
       const tieneVar = Boolean((p.talles_disponibles || []).length || (p.colores_disponibles || []).length || (ocV.talles || []).length || (ocV.colores || []).length || Object.keys((p.stock_talles && typeof p.stock_talles === 'object') ? p.stock_talles : {}).length);
       document.getElementById('prod-tiene-variantes').checked = tieneVar;
-      if (tieneVar) document.getElementById('box-check-variantes-prod').classList.remove('hidden');   // antes quedaba oculto según la categoría
+      nvAplicarCajasCategoria(comercioActivo, tieneVar);   // antes el bloque de talles solo aparecía si el producto ya tenía talles cargados
       document.getElementById('prod-talles-input').value = (p.talles_disponibles || []).join(', ');
       document.getElementById('prod-colores-input').value = (p.colores_disponibles || []).join(', ');
       const ocP = p.opciones_ocultas || {};
