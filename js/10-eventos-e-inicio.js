@@ -245,7 +245,7 @@
         talles_disponibles: tallesTxt ? tallesTxt.split(',').map(x => x.trim()).filter(Boolean) : [],
         colores_disponibles: coloresTxt ? coloresTxt.split(',').map(x => x.trim()).filter(Boolean) : [],
         es_solo_promo: document.getElementById('prod-solo-promo').checked,
-        seccion: (document.getElementById('prod-seccion').value || '').trim() || null,
+        seccion: (typeof nvSeccionNormalizada === 'function' ? nvSeccionNormalizada() : (document.getElementById('prod-seccion').value || '').trim()) || null,
         es_combo: false,
         disponible: true,
         imagen_url

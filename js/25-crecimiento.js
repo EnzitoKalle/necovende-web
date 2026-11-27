@@ -135,6 +135,49 @@
     if (typeof abrirVistaComercio === 'function') await abrirVistaComercio(String(c.slug || c.id), false);
   };
 
+  /* ---------- Sección del menú: elegir una existente o crear una nueva ---------- */
+  function seccionesExistentes() {
+    var prods = (typeof comercioActivo !== 'undefined' && comercioActivo && comercioActivo.productos) || [];
+    var mapa = {};
+    prods.forEach(function (p) {
+      var t = String(p.seccion || '').trim(); if (!t) return;
+      var k = t.toLowerCase(); if (!mapa[k]) mapa[k] = { nombre: t, n: 0 }; mapa[k].n++;
+    });
+    return Object.keys(mapa).map(function (k) { return mapa[k]; }).sort(function (a, b) { return b.n - a.n || a.nombre.localeCompare(b.nombre); });
+  }
+  // Si lo escrito coincide con una sección que ya existe (sin importar mayúsculas), se usa esa, para no duplicar "Pizzas" y "pizzas"
+  window.nvSeccionNormalizada = function () {
+    var inp = document.getElementById('prod-seccion'); if (!inp) return '';
+    var t = (inp.value || '').trim().replace(/\s+/g, ' ');
+    var ex = seccionesExistentes().find(function (x) { return x.nombre.toLowerCase() === t.toLowerCase(); });
+    return ex ? ex.nombre : t;
+  };
+  function pintarSecciones() {
+    var inp = document.getElementById('prod-seccion'), box = document.getElementById('prod-seccion-chips'), hint = document.getElementById('prod-seccion-hint');
+    if (!inp || !box) return;
+    var ex = seccionesExistentes(), val = (inp.value || '').trim().toLowerCase();
+    box.innerHTML = ex.length
+      ? '<p class="w-full text-[10px] font-black text-slate-500 uppercase tracking-wider">Tus secciones (tocá para elegir)</p>' + ex.map(function (x) {
+          var on = x.nombre.toLowerCase() === val;
+          return '<button type="button" data-sec="' + esc(x.nombre) + '" class="text-xs font-bold px-3 py-1.5 rounded-full border transition ' + (on ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-slate-700 border-slate-300') + '">' + (on ? '✓ ' : '') + esc(x.nombre) + ' <span class="opacity-60">(' + x.n + ')</span></button>';
+        }).join('')
+      : '<p class="w-full text-[11px] text-slate-400">Todavía no creaste secciones. Escribí una abajo para crear la primera.</p>';
+    box.querySelectorAll('button[data-sec]').forEach(function (b) {
+      b.onclick = function () { inp.value = (inp.value || '').trim().toLowerCase() === b.dataset.sec.toLowerCase() ? '' : b.dataset.sec; pintarSecciones(); };
+    });
+    if (!hint) return;
+    var t = (inp.value || '').trim();
+    if (!t) { hint.className = 'text-[11px] font-bold mt-1 min-h-[16px] text-slate-400'; hint.textContent = 'Sin sección: el producto queda suelto en tu local.'; }
+    else if (ex.some(function (x) { return x.nombre.toLowerCase() === t.toLowerCase(); })) { hint.className = 'text-[11px] font-bold mt-1 min-h-[16px] text-emerald-700'; hint.textContent = '✓ Va en tu sección "' + nvSeccionNormalizada() + '".'; }
+    else { hint.className = 'text-[11px] font-bold mt-1 min-h-[16px] text-sky-700'; hint.textContent = '✨ Se va a crear la sección nueva "' + t + '".'; }
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'prod-seccion') pintarSecciones(); });
+  window.addEventListener('load', function () {
+    var m = document.getElementById('modal-producto'); if (!m || !window.MutationObserver) return;
+    new MutationObserver(function () { if (!m.classList.contains('hidden')) setTimeout(pintarSecciones, 60); }).observe(m, { attributes: true, attributeFilter: ['class'] });
+  });
+  window.nvPintarSecciones = pintarSecciones;
+
   /* ---------- "Tu local está completo al X%" ---------- */
   window.nvCompletitudHtml = function (c) {
     var pasos = [
