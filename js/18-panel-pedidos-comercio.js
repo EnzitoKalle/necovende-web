@@ -75,7 +75,8 @@
     var c = P.comercios.find(function (k) { return k.id === x.comercio_id; }) || {};
     var q = new URLSearchParams({
       retiro: c.direccion || '', entrega: x.direccion || '',
-      nombre: c.nombre || '', whatsapp: c.whatsapp || '', comercio: c.nombre || ''
+      nombre: c.nombre || '', whatsapp: c.whatsapp || '', comercio: c.nombre || '',
+      pedido: String(x.numero || ''), nota: 'Pedido #' + x.numero + ' de ' + (c.nombre || 'NecoVende')
     });
     return 'https://neco-envios.vercel.app/?' + q.toString();
   }
@@ -354,6 +355,9 @@
       h += '<a href="' + esc(enlaceRepartidor(x)) + '" target="_blank" rel="noopener" class="' + BIG + 'bg-gradient-to-r from-violet-500 to-violet-600 text-white shadow-lg shadow-violet-500/25 block text-center">🛵 Solicitar repartidor YA</a>' +
            '<p class="text-[11px] text-slate-500 text-center -mt-1.5">Te lleva a NecoEnvíos con el retiro (tu local) y la entrega (' + esc(x.direccion || 'dirección del cliente') + ') ya cargados.</p>';
     }
+    if (x.estado !== 'cancelado') {
+      h += '<button type="button" onclick="panelImprimirTicket()" class="' + BIG + 'bg-white border-2 border-slate-300 text-slate-700">🖨️ Imprimir ticket / comanda</button>';
+    }
     if (PAGO_TRANSF.indexOf(x.medio_pago) >= 0 && x.estado !== 'cancelado') {
       if (x.pago_recibido_en) {
         h += '<p class="text-sm font-black text-emerald-700 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 text-center">✓ Pago recibido</p>';
@@ -464,6 +468,45 @@
     if (!confirm('Le avisamos al cliente que no encontraste su pago y le pedimos que suba el comprobante. ¿Seguimos?')) return;
     accion('pv_comercio_pedir_comprobante', { p_pedido: x.id }, 'Le pedimos el comprobante al cliente.');
   }
+  // Ticket / comanda: se imprime solo cuando el comercio toca el botón (formato angosto de impresora térmica; sirve también en A4)
+  function panelImprimirTicket() {
+    var x = actual(); if (!x) return;
+    var items = (P.detalle && P.detalle.items) || [];
+    var com = nombreComercio(x.comercio_id) || 'Pedido';
+    var f = new Date(x.creado_en), fecha = f.toLocaleDateString('es-AR') + ' ' + f.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    var pagado = PAGO_TRANSF.indexOf(x.medio_pago) >= 0 ? (x.pago_recibido_en ? 'PAGADO' : 'PAGO PENDIENTE') : (x.medio_pago === 'efectivo' ? 'COBRAR EN EFECTIVO' : '');
+    var tot = x.total != null ? fmtPrecio(x.total) : fmtPrecio(x.subtotal) + ' + envío';
+    var lin = function (a, b) { return '<div class="fila"><span>' + a + '</span><span>' + b + '</span></div>'; };
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>Pedido #' + x.numero + '</title><style>' +
+      '@page{size:80mm auto;margin:3mm}*{box-sizing:border-box}body{font-family:"Courier New",monospace;font-size:12px;width:72mm;margin:0 auto;color:#000}' +
+      'h1{font-size:15px;text-align:center;margin:0 0 2px}.num{font-size:34px;font-weight:900;text-align:center;margin:2px 0}.c{text-align:center}' +
+      '.sep{border-top:1px dashed #000;margin:6px 0}.fila{display:flex;justify-content:space-between;gap:6px}.it{margin:5px 0}.it b{font-size:14px}' +
+      '.sub{padding-left:14px;font-size:11px}.tot{font-size:16px;font-weight:900}.caja{border:2px solid #000;text-align:center;font-weight:900;padding:3px;margin:5px 0}' +
+      '</style></head><body>' +
+      '<h1>' + esc(com) + '</h1><div class="c">' + esc(fecha) + '</div><div class="num">#' + x.numero + '</div>' +
+      '<div class="caja">' + (x.tipo_entrega === 'envio' ? 'ENVÍO A DOMICILIO' : 'RETIRA EN EL LOCAL') + '</div>' +
+      '<div><b>' + esc(x.cliente_nombre || '') + '</b></div><div>' + esc(x.cliente_telefono || '') + '</div>' +
+      (x.tipo_entrega === 'envio' ? '<div>' + esc(x.direccion || '') + (x.direccion_notas ? ' (' + esc(x.direccion_notas) + ')' : '') + '</div>' : '') +
+      '<div class="sep"></div>' +
+      (items.length ? items.map(function (it) {
+        var v = [it.talle ? 'Talle ' + it.talle : '', it.color, it.sabores].filter(Boolean).join(' · ');
+        return '<div class="it"><div class="fila"><b>' + it.cantidad + 'x ' + esc(it.titulo) + '</b><span>' + (it.canje ? 'CANJE' : fmtPrecio(it.subtotal != null ? it.subtotal : (it.precio_unitario || 0) * it.cantidad)) + '</span></div>' +
+          (v ? '<div class="sub">' + esc(v) + '</div>' : '') + (it.nota ? '<div class="sub">* ' + esc(it.nota) + '</div>' : '') + '</div>';
+      }).join('') : '<div>(sin detalle de productos)</div>') +
+      (x.nota ? '<div class="sep"></div><div><b>Aclaración:</b> ' + esc(x.nota) + '</div>' : '') +
+      '<div class="sep"></div>' + lin('Subtotal', fmtPrecio(x.subtotal)) +
+      (x.tipo_entrega === 'envio' ? lin('Envío', x.envio_modo === 'gratis' ? 'Gratis' : (x.costo_envio != null ? fmtPrecio(x.costo_envio) : 'A confirmar')) : '') +
+      '<div class="fila tot"><span>TOTAL</span><span>' + tot + '</span></div>' +
+      '<div>Pago: ' + esc(MEDIO_TXT[x.medio_pago] || x.medio_pago) + '</div>' + (pagado ? '<div class="caja">' + pagado + '</div>' : '') +
+      '<div class="sep"></div><div class="c">NecoVende</div></body></html>';
+    // se imprime desde un marco oculto: no abre pestañas ni lo frena el bloqueador de ventanas
+    var old = document.getElementById('nv-ticket-frame'); if (old) old.remove();
+    var fr = document.createElement('iframe'); fr.id = 'nv-ticket-frame';
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    document.body.appendChild(fr);
+    var d = fr.contentWindow.document; d.open(); d.write(html); d.close();
+    setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { alert('No se pudo abrir la impresión en este dispositivo.'); } }, 250);
+  }
   function panelLinkPago() {
     var x = actual(); if (!x) return;
     var link = prompt('Pegá el link de pago (por ejemplo el de Mercado Pago). Si todavía no lo tenés, dejalo vacío y se abre el WhatsApp igual:', '');
@@ -524,7 +567,7 @@
   Object.assign(window, {
     abrirPanelPedidos: abrirPanelPedidos, cerrarPanelPedidos: cerrarPanelPedidos, abrirDetallePedido: abrirDetallePedido,
     ubicarBotonPanel: ubicarBoton, panelPedidosTab: panelPedidosTab, panelPedidosComercio: panelPedidosComercio, panelVolver: volverALista,
-    panelAceptar: panelAceptar, panelLinkPago: panelLinkPago, panelDespachar: panelDespachar, panelMarcarPago: panelMarcarPago, panelPedirComprobante: panelPedirComprobante,
+    panelAceptar: panelAceptar, panelLinkPago: panelLinkPago, panelImprimirTicket: panelImprimirTicket, panelDespachar: panelDespachar, panelMarcarPago: panelMarcarPago, panelPedirComprobante: panelPedirComprobante,
     panelFijarEnvio: panelFijarEnvio, panelEnvioPreview: panelEnvioPreview, panelAbrirCancelar: panelAbrirCancelar,
     panelRefrescar: cargarPedidos, panelCerrarCancelar: panelCerrarCancelar, panelConfirmarCancelar: panelConfirmarCancelar, panelVerComprobante: panelVerComprobante
   });
