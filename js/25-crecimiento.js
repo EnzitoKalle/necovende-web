@@ -135,6 +135,21 @@
     if (typeof abrirVistaComercio === 'function') await abrirVistaComercio(String(c.slug || c.id), false);
   };
 
+  /* ---------- Fotos deslizables dentro de la tarjeta del catálogo ---------- */
+  window.nvFotoCard = function (btn, d) {
+    var tira = btn.parentElement.querySelector('.nv-card-fotos'); if (!tira) return;
+    tira.scrollBy({ left: d * tira.clientWidth, behavior: 'smooth' });
+  };
+  document.addEventListener('scroll', function (e) {
+    var t = e.target; if (!t || !t.classList || !t.classList.contains('nv-card-fotos')) return;
+    var i = Math.round(t.scrollLeft / Math.max(1, t.clientWidth)), pad = t.parentElement;
+    var pts = pad.querySelectorAll('.nv-card-pts span');
+    pts.forEach(function (s, k) { s.className = 'w-1.5 h-1.5 rounded-full border ' + (k === i ? 'bg-brand-500 border-white' : 'bg-white/80 border-slate-300'); });
+    var pr = pad.querySelector('.nv-card-prev'), nx = pad.querySelector('.nv-card-next');
+    if (pr) pr.classList.toggle('hidden', i === 0); if (nx) nx.classList.toggle('hidden', i >= pts.length - 1);
+  }, true);
+  (function () { try { var st = document.createElement('style'); st.textContent = '.nv-card-fotos::-webkit-scrollbar{display:none}'; document.head.appendChild(st); } catch (e) {} })();
+
   /* ---------- Galería de 2 fotos en el detalle del producto ---------- */
   window.nvGaleriaProducto = function (p) {
     var img = document.getElementById('view-prod-img'); if (!img) return;

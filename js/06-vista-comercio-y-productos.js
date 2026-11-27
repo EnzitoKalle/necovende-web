@@ -495,13 +495,20 @@
           <div class="clean-card rounded-2xl overflow-hidden relative flex flex-col ${!estaDisponible ? 'opacity-60' : ''} ${p.es_solo_promo ? 'border-dashed border-amber-300' : ''}">
             <div class="cursor-pointer flex-1 flex flex-col" onclick="abrirVerProducto('${p.id}')">
               <div class="relative aspect-square bg-slate-100">
-                ${p.imagen_url
+                ${p.imagen_url && p.imagen_url_2
+                  ? `<div class="nv-card-fotos absolute inset-0 flex overflow-x-auto" style="scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none">
+                       <img loading="lazy" decoding="async" src="${esc(p.imagen_url)}" class="w-full h-full object-cover flex-none" style="scroll-snap-align:center">
+                       <img loading="lazy" decoding="async" src="${esc(p.imagen_url_2)}" class="w-full h-full object-cover flex-none" style="scroll-snap-align:center">
+                     </div>
+                     <button type="button" onclick="event.stopPropagation();nvFotoCard(this,-1)" aria-label="Foto anterior" class="nv-card-prev hidden absolute left-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/90 text-slate-700 text-sm font-black shadow">‹</button>
+                     <button type="button" onclick="event.stopPropagation();nvFotoCard(this,1)" aria-label="Foto siguiente" class="nv-card-next absolute right-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/90 text-slate-700 text-sm font-black shadow">›</button>
+                     <div class="nv-card-pts absolute bottom-1.5 left-0 right-0 flex justify-center gap-1 pointer-events-none"><span class="w-1.5 h-1.5 rounded-full bg-brand-500 border border-white"></span><span class="w-1.5 h-1.5 rounded-full bg-white/80 border border-slate-300"></span></div>`
+                  : p.imagen_url
                   ? `<img loading="lazy" decoding="async" src="${esc(p.imagen_url)}" class="w-full h-full object-cover">`
                   : `<div class="w-full h-full flex items-center justify-center text-slate-300"><i data-lucide="${esCombo ? 'tag' : 'image'}" class="w-9 h-9"></i></div>`}
                 ${_suma ? `<span class="absolute top-1.5 left-1.5 text-[9px] font-black bg-amber-100/95 text-amber-800 px-1.5 py-0.5 rounded-md shadow-sm">✨ +${esc(String(p.puntos_suma))}</span>` : ''}
                 ${_canje ? `<span class="absolute top-1.5 right-1.5 text-[9px] font-black bg-violet-100/95 text-violet-800 px-1.5 py-0.5 rounded-md shadow-sm">🎁 ${Number(p.puntos_canje)} pts</span>` : ''}
                 ${porcOff > 0 ? `<span class="absolute bottom-1.5 left-1.5 text-[10px] font-black bg-emerald-500 text-white px-1.5 py-0.5 rounded-md shadow-sm">${etiquetaDescuento(p, porcOff)}</span>` : ''}
-                ${p.imagen_url_2 ? '<span class="absolute bottom-1.5 right-1.5 text-[9px] font-black bg-slate-900/70 text-white px-1.5 py-0.5 rounded-md">📷 2</span>' : ''}
                 ${!estaDisponible ? '<span class="absolute inset-0 flex items-center justify-center bg-white/55 text-xs font-black text-rose-600 tracking-wide">AGOTADO</span>' : ''}
               </div>
               <div class="p-2.5 flex flex-col gap-1 flex-1">
