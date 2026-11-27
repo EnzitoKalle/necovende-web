@@ -1053,6 +1053,32 @@
         </div>
 
         <div>
+          <label class="block text-xs font-bold text-slate-700 mb-0.5">Cómo se ven tus productos</label>
+          <p class="text-[11px] text-slate-500 mb-2 leading-snug">Elegí el formato de tu catálogo. Si no elegís, se ajusta solo según tu rubro.</p>
+          <input type="hidden" id="comercio-formato-catalogo" value="">
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-fmt="lista" onclick="nvElegirFormato('lista')" class="nv-fmt text-left rounded-2xl border-2 border-slate-200 bg-white p-2.5 transition">
+              <div class="rounded-xl bg-slate-50 border border-slate-100 p-2 space-y-1.5">
+                <div class="flex items-center gap-1.5"><div class="w-7 h-7 rounded-md bg-slate-300 flex-shrink-0"></div><div class="flex-1 space-y-1"><div class="h-1.5 rounded bg-slate-400 w-4/5"></div><div class="h-1.5 rounded bg-slate-200 w-3/5"></div></div><div class="w-6 h-4 rounded bg-brand-500 flex-shrink-0"></div></div>
+                <div class="flex items-center gap-1.5"><div class="w-7 h-7 rounded-md bg-slate-300 flex-shrink-0"></div><div class="flex-1 space-y-1"><div class="h-1.5 rounded bg-slate-400 w-3/4"></div><div class="h-1.5 rounded bg-slate-200 w-1/2"></div></div><div class="w-6 h-4 rounded bg-brand-500 flex-shrink-0"></div></div>
+                <div class="flex items-center gap-1.5"><div class="w-7 h-7 rounded-md bg-slate-300 flex-shrink-0"></div><div class="flex-1 space-y-1"><div class="h-1.5 rounded bg-slate-400 w-2/3"></div><div class="h-1.5 rounded bg-slate-200 w-3/5"></div></div><div class="w-6 h-4 rounded bg-brand-500 flex-shrink-0"></div></div>
+              </div>
+              <p class="text-xs font-black text-slate-800 mt-2">☰ Lista</p>
+              <p class="text-[10px] text-slate-500 leading-snug">Ideal para comida: se pide rápido con el botón Agregar.</p>
+            </button>
+            <button type="button" data-fmt="columnas" onclick="nvElegirFormato('columnas')" class="nv-fmt text-left rounded-2xl border-2 border-slate-200 bg-white p-2.5 transition">
+              <div class="rounded-xl bg-slate-50 border border-slate-100 p-2 grid grid-cols-2 gap-1.5">
+                <div class="space-y-1"><div class="aspect-square rounded-md bg-slate-300"></div><div class="h-1.5 rounded bg-slate-400 w-4/5"></div><div class="h-1.5 rounded bg-brand-500 w-1/2"></div></div>
+                <div class="space-y-1"><div class="aspect-square rounded-md bg-slate-300"></div><div class="h-1.5 rounded bg-slate-400 w-3/4"></div><div class="h-1.5 rounded bg-brand-500 w-1/2"></div></div>
+              </div>
+              <p class="text-xs font-black text-slate-800 mt-2">▦ Dos columnas</p>
+              <p class="text-[10px] text-slate-500 leading-snug">Ideal para ropa y calzado: fotos grandes y más productos a la vista.</p>
+            </button>
+          </div>
+          <button type="button" onclick="nvElegirFormato('')" class="text-[11px] font-bold text-slate-500 hover:underline mt-2">Automático según mi rubro</button>
+        </div>
+
+        <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Logo / Foto de Perfil</label>
           <input type="file" id="logo-input" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100 cursor-pointer">
           <p class="text-[10px] text-slate-400 mt-1" id="help-logo-edit"></p>

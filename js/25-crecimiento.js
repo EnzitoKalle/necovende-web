@@ -135,6 +135,16 @@
     if (typeof abrirVistaComercio === 'function') await abrirVistaComercio(String(c.slug || c.id), false);
   };
 
+  /* ---------- Formato del catálogo (lista / dos columnas) ---------- */
+  window.nvElegirFormato = function (v) {
+    var h = document.getElementById('comercio-formato-catalogo'); if (!h) return;
+    h.value = v || '';
+    document.querySelectorAll('.nv-fmt').forEach(function (b) {
+      var on = b.dataset.fmt === h.value;
+      b.style.borderColor = on ? '#f97316' : ''; b.style.background = on ? '#fff7ed' : '';
+    });
+  };
+
   /* ---------- Fotos deslizables dentro de la tarjeta del catálogo ---------- */
   window.nvFotoCard = function (btn, d) {
     var tira = btn.parentElement.querySelector('.nv-card-fotos'); if (!tira) return;

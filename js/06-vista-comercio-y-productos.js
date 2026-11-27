@@ -441,7 +441,8 @@
       const _plegable = hayVariasSecciones && _ordenSec.length >= 2;
       // Vista compacta (2 por fila, foto grande): para locales de ropa / calzado, donde la foto y los talles son lo que decide
       const _flagsC = flagsDeSubcategorias(comercioActivo?.subcategorias || comercioActivo?.categorias || [comercioActivo?.categoria]);
-      const compacto = Boolean(_flagsC.talles || (comercioActivo?.productos || []).some(x => (x.talles_disponibles || []).length));
+      const _auto = Boolean(_flagsC.talles || (comercioActivo?.productos || []).some(x => (x.talles_disponibles || []).length));
+      const compacto = comercioActivo?.formato_catalogo === 'columnas' ? true : comercioActivo?.formato_catalogo === 'lista' ? false : _auto;
       container.className = (!hayVariasSecciones && compacto) ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3.5';
       const _clsGrid = compacto ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3.5';
       window.nvSecAbiertas = window.nvSecAbiertas || {};
@@ -504,7 +505,7 @@
                      <button type="button" onclick="event.stopPropagation();nvFotoCard(this,1)" aria-label="Foto siguiente" class="nv-card-next absolute right-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/90 text-slate-700 text-sm font-black shadow">›</button>
                      <div class="nv-card-pts absolute bottom-1.5 left-0 right-0 flex justify-center gap-1 pointer-events-none"><span class="w-1.5 h-1.5 rounded-full bg-brand-500 border border-white"></span><span class="w-1.5 h-1.5 rounded-full bg-white/80 border border-slate-300"></span></div>`
                   : p.imagen_url
-                  ? `<img loading="lazy" decoding="async" src="${esc(p.imagen_url)}" class="w-full h-full object-cover">`
+                  ? `<img loading="lazy" decoding="async" src="${esc(p.imagen_url)}" class="absolute inset-0 w-full h-full object-cover">`
                   : `<div class="w-full h-full flex items-center justify-center text-slate-300"><i data-lucide="${esCombo ? 'tag' : 'image'}" class="w-9 h-9"></i></div>`}
                 ${_suma ? `<span class="absolute top-1.5 left-1.5 text-[9px] font-black bg-amber-100/95 text-amber-800 px-1.5 py-0.5 rounded-md shadow-sm">✨ +${esc(String(p.puntos_suma))}</span>` : ''}
                 ${_canje ? `<span class="absolute top-1.5 right-1.5 text-[9px] font-black bg-violet-100/95 text-violet-800 px-1.5 py-0.5 rounded-md shadow-sm">🎁 ${Number(p.puntos_canje)} pts</span>` : ''}

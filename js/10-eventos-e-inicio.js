@@ -100,6 +100,10 @@
         activo: editId ? (comercioExistente ? comercioExistente.activo : true) : false
       };
 
+      // Formato del catálogo: solo se envía si se eligió uno (o si ya tenía), así funciona aunque todavía no se haya corrido el SQL 22
+      const _fmt = (document.getElementById('comercio-formato-catalogo') || {}).value || '';
+      if (_fmt || (comercioExistente && comercioExistente.formato_catalogo)) datosComercio.formato_catalogo = _fmt || null;
+
       // Colores y posición de portada: solo Ultra. Fuera de Ultra no se tocan al editar (así no se pierden si se renueva el plan).
       if (planFuncion === 'ultra') {
         datosComercio.color_primario = document.getElementById('comercio-color-primario').value;
