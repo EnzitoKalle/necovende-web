@@ -135,6 +135,29 @@
     if (typeof abrirVistaComercio === 'function') await abrirVistaComercio(String(c.slug || c.id), false);
   };
 
+  /* ---------- Galería de 2 fotos en el detalle del producto ---------- */
+  window.nvGaleriaProducto = function (p) {
+    var img = document.getElementById('view-prod-img'); if (!img) return;
+    var caja = img.parentElement, fotos = [p.imagen_url, p.imagen_url_2].filter(Boolean), ui = document.getElementById('nv-galeria-ui');
+    if (ui) ui.remove();
+    if (fotos.length < 2) return;
+    var i = 0;
+    ui = document.createElement('div'); ui.id = 'nv-galeria-ui';
+    ui.innerHTML = '<button type="button" data-d="-1" aria-label="Foto anterior" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #e2e8f0;font-weight:900;color:#334155">‹</button>' +
+      '<button type="button" data-d="1" aria-label="Foto siguiente" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #e2e8f0;font-weight:900;color:#334155">›</button>' +
+      '<div id="nv-galeria-pts" style="position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px"></div>';
+    caja.style.position = 'relative'; caja.appendChild(ui);
+    function ver(n) {
+      i = (n + fotos.length) % fotos.length; img.src = fotos[i];
+      document.getElementById('nv-galeria-pts').innerHTML = fotos.map(function (_, k) { return '<span style="width:8px;height:8px;border-radius:999px;background:' + (k === i ? '#f97316' : 'rgba(255,255,255,.9)') + ';border:1px solid #cbd5e1"></span>'; }).join('');
+    }
+    ui.querySelectorAll('button').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); ver(i + Number(b.dataset.d)); }; });
+    var x0 = null;
+    caja.ontouchstart = function (e) { x0 = e.touches[0].clientX; };
+    caja.ontouchend = function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) ver(i + (dx < 0 ? 1 : -1)); };
+    ver(0);
+  };
+
   /* ---------- Sección del menú: elegir una existente o crear una nueva ---------- */
   function seccionesExistentes() {
     var prods = (typeof comercioActivo !== 'undefined' && comercioActivo && comercioActivo.productos) || [];

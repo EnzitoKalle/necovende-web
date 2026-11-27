@@ -520,6 +520,7 @@
         imgElem.classList.add('hidden');
         noImgElem.classList.remove('hidden');
       }
+      if (window.nvGaleriaProducto) nvGaleriaProducto(p);   // 2ª foto (deslizable)
 
       notaPendienteProducto = null;
       const inputNota = document.getElementById('view-prod-nota');

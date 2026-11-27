@@ -311,6 +311,15 @@
       mostrar('box-check-variantes-prod', f.talles || !f.sabores || !!forzarVariantes);
     }
 
+    function nvFoto2Mostrar(url) {
+      const h = document.getElementById('prod-imagen-2-existente'), box = document.getElementById('prod-imagen-2-actual'), img = document.getElementById('prod-imagen-2-mini');
+      if (!h) return;
+      h.value = url || '';
+      if (img) img.src = url || '';
+      if (box) { box.classList.toggle('hidden', !url); box.classList.toggle('flex', !!url); }
+    }
+    function nvQuitarFoto2() { nvFoto2Mostrar(''); const f = document.getElementById('prod-imagen-2'); if (f) f.value = ''; }
+
     async function prepararModalProducto(comercioId, nombreComercio) {
       const comercio = comerciosGlobales.find(c => c.id === comercioId);
       if (!comercio) return;
@@ -339,6 +348,7 @@
       document.getElementById('prod-comercio-id').value = comercioId;
       document.getElementById('prod-edit-id').value = '';
       document.getElementById('prod-imagen-existente').value = '';
+      nvFoto2Mostrar('');
       document.getElementById('prod-es-origen-promo').value = 'false';
       document.getElementById('prod-stock').value = '';
       renderizarStockTalles({});
@@ -411,6 +421,7 @@
       document.getElementById('prod-seccion').value = p.seccion || '';
       document.getElementById('prod-descripcion').value = p.descripcion || '';
       document.getElementById('prod-imagen-existente').value = p.imagen_url || '';
+      nvFoto2Mostrar(p.imagen_url_2 || '');
       document.getElementById('prod-requiere-sabores').checked = Boolean(p.requiere_sabores);
       document.getElementById('prod-sin-limite-sabores').checked = p.max_sabores === 0 || p.max_sabores === 999;
       document.getElementById('prod-max-sabores').value = p.max_sabores && p.max_sabores !== 999 ? p.max_sabores : '';

@@ -288,6 +288,16 @@
       mostrarToast(nuevoEstado ? 'Listo: vuelve a estar a la venta.' : 'Listo: marcado como agotado.');
     }
 
+    function nvToggleSeccion(btn) {
+      const cuerpo = btn.nextElementSibling; if (!cuerpo) return;
+      const abrir = cuerpo.style.display === 'none';
+      cuerpo.style.display = abrir ? '' : 'none';
+      btn.setAttribute('aria-expanded', abrir);
+      const f = btn.querySelector('.nv-sec-flecha'); if (f) f.classList.toggle('rotate-180', abrir);
+      window.nvSecAbiertas = window.nvSecAbiertas || {};
+      window.nvSecAbiertas[btn.dataset.k] = abrir;
+    }
+
     let _ordenOcupado = false;
     async function cambiarOrdenProducto(prodId, direccion) {
       if (_ordenOcupado || !comercioActivo || !comercioActivo.productos) return;
@@ -426,10 +436,22 @@
       }
 
       let htmlAcc = '';
+      // Secciones plegables: con varias secciones y muchos productos, solo la primera (y Promos) arranca abierta. Buscando, todo abierto.
+      const _buscando = ((document.getElementById('input-buscar-comercio') || {}).value || '').trim() !== '';
+      const _plegable = hayVariasSecciones && _ordenSec.length >= 2 && productosFiltrados.length > 6;
+      window.nvSecAbiertas = window.nvSecAbiertas || {};
+      let _seccionAbierta = false;
 
       productosFiltrados.forEach((p, idx) => {
         if (hayVariasSecciones && (idx === 0 || seccionDe(p) !== seccionDe(productosFiltrados[idx - 1]))) {
-          htmlAcc += `<h4 class="text-xs font-black text-slate-700 pt-2 px-1 flex items-center gap-2"><span class="w-1.5 h-4 rounded-full bg-brand-500"></span>${escSeccion(seccionDe(p) || 'Otros')}</h4>`;
+          if (_seccionAbierta) htmlAcc += '</div>';
+          const _sec = seccionDe(p) || 'Otros';
+          const _nSec = productosFiltrados.filter(x => (seccionDe(x) || 'Otros') === _sec).length;
+          const _clave = comercioActivo.id + '|' + _sec;
+          const _porDefecto = !_plegable || _buscando || _sec === 'Promos' || _sec === _ordenSec.map(s => s || 'Otros')[0];
+          const _abierta = _buscando || !_plegable ? true : (_clave in window.nvSecAbiertas ? window.nvSecAbiertas[_clave] : _porDefecto);
+          htmlAcc += `<button type="button" data-k="${escSeccion(_clave)}" ${_plegable && !_buscando ? 'onclick="nvToggleSeccion(this)"' : ''} aria-expanded="${_abierta}" class="w-full text-left text-xs font-black text-slate-700 pt-2 px-1 flex items-center gap-2 ${_plegable && !_buscando ? 'cursor-pointer' : 'cursor-default'}"><span class="w-1.5 h-4 rounded-full bg-brand-500"></span><span class="flex-1">${escSeccion(_sec)} <span class="font-bold text-slate-400">(${_nSec})</span></span>${_plegable && !_buscando ? `<span class="nv-sec-flecha text-slate-400 text-sm transition-transform ${_abierta ? 'rotate-180' : ''}">▾</span>` : ''}</button><div class="grid grid-cols-1 gap-3.5" style="${_abierta ? '' : 'display:none'}">`;
+          _seccionAbierta = true;
         }
         const stockNum = (!p.es_combo && p.stock !== null && p.stock !== undefined) ? parseInt(p.stock) : null;
         const esAgotadoPorStock = p.es_combo ? promoTieneProductoAgotado(p) : (stockNum !== null && stockNum <= 0);
@@ -523,6 +545,7 @@
         `;
       });
 
+      if (_seccionAbierta) htmlAcc += '</div>';
       container.innerHTML = htmlAcc;
       if (window.lucide) lucide.createIcons();
     }

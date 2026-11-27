@@ -211,6 +211,13 @@
         const subida = await subirImagen(fileInput);
         if (subida) imagen_url = subida;
       }
+      const img2Existente = (document.getElementById('prod-imagen-2-existente') || {}).value || '';
+      const fileInput2 = document.getElementById('prod-imagen-2');
+      let imagen_url_2 = img2Existente;
+      if (fileInput2 && fileInput2.files.length > 0) {
+        const subida2 = await subirImagen(fileInput2);
+        if (subida2) imagen_url_2 = subida2;
+      }
 
       const requiereSabores = document.getElementById('prod-requiere-sabores').checked;
       const sinLimiteSabores = document.getElementById('prod-sin-limite-sabores').checked;
@@ -250,6 +257,8 @@
         disponible: true,
         imagen_url
       };
+      // La 2ª foto solo viaja si hay una (o si se quitó una existente): así funciona aunque todavía no se haya corrido el SQL 21
+      if (imagen_url_2 || (document.getElementById('prod-edit-id').value && comercioActivo?.productos?.find(x => x.id === document.getElementById('prod-edit-id').value)?.imagen_url_2)) datosProducto.imagen_url_2 = imagen_url_2 || null;
 
       // Oferta: solo si el campo está habilitado (plan Ultra). Vacío = sin oferta.
       const campoAntes = document.getElementById('prod-precio-anterior');
