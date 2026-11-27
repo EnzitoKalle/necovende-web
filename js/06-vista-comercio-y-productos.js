@@ -438,7 +438,12 @@
       let htmlAcc = '';
       // Secciones plegables: con varias secciones y muchos productos, solo la primera (y Promos) arranca abierta. Buscando, todo abierto.
       const _buscando = ((document.getElementById('input-buscar-comercio') || {}).value || '').trim() !== '';
-      const _plegable = hayVariasSecciones && _ordenSec.length >= 2 && productosFiltrados.length > 6;
+      const _plegable = hayVariasSecciones && _ordenSec.length >= 2;
+      // Vista compacta (2 por fila, foto grande): para locales de ropa / calzado, donde la foto y los talles son lo que decide
+      const _flagsC = flagsDeSubcategorias(comercioActivo?.subcategorias || comercioActivo?.categorias || [comercioActivo?.categoria]);
+      const compacto = Boolean(_flagsC.talles || (comercioActivo?.productos || []).some(x => (x.talles_disponibles || []).length));
+      container.className = (!hayVariasSecciones && compacto) ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3.5';
+      const _clsGrid = compacto ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3.5';
       window.nvSecAbiertas = window.nvSecAbiertas || {};
       let _seccionAbierta = false;
 
@@ -448,9 +453,9 @@
           const _sec = seccionDe(p) || 'Otros';
           const _nSec = productosFiltrados.filter(x => (seccionDe(x) || 'Otros') === _sec).length;
           const _clave = comercioActivo.id + '|' + _sec;
-          const _porDefecto = !_plegable || _buscando || _sec === 'Promos' || _sec === _ordenSec.map(s => s || 'Otros')[0];
-          const _abierta = _buscando || !_plegable ? true : (_clave in window.nvSecAbiertas ? window.nvSecAbiertas[_clave] : _porDefecto);
-          htmlAcc += `<button type="button" data-k="${escSeccion(_clave)}" ${_plegable && !_buscando ? 'onclick="nvToggleSeccion(this)"' : ''} aria-expanded="${_abierta}" class="w-full text-left text-xs font-black text-slate-700 pt-2 px-1 flex items-center gap-2 ${_plegable && !_buscando ? 'cursor-pointer' : 'cursor-default'}"><span class="w-1.5 h-4 rounded-full bg-brand-500"></span><span class="flex-1">${escSeccion(_sec)} <span class="font-bold text-slate-400">(${_nSec})</span></span>${_plegable && !_buscando ? `<span class="nv-sec-flecha text-slate-400 text-sm transition-transform ${_abierta ? 'rotate-180' : ''}">▾</span>` : ''}</button><div class="grid grid-cols-1 gap-3.5" style="${_abierta ? '' : 'display:none'}">`;
+          const _abierta = _buscando || !_plegable ? true : (_clave in window.nvSecAbiertas ? window.nvSecAbiertas[_clave] : true);
+          const _toca = _plegable && !_buscando;
+          htmlAcc += `<button type="button" data-k="${escSeccion(_clave)}" ${_toca ? 'onclick="nvToggleSeccion(this)"' : ''} aria-expanded="${_abierta}" class="w-full text-left mt-2 px-4 py-3 rounded-2xl border border-slate-200 bg-white shadow-sm flex items-center gap-3 transition ${_toca ? 'cursor-pointer active:scale-[.99] hover:border-brand-300' : 'cursor-default'}"><span class="w-1.5 h-6 rounded-full bg-brand-500"></span><span class="flex-1 text-sm font-black text-slate-800">${escSeccion(_sec)} <span class="text-xs font-bold text-slate-400">· ${_nSec} ${_nSec === 1 ? 'producto' : 'productos'}</span></span>${_toca ? `<span class="nv-sec-flecha w-7 h-7 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center text-sm font-black transition-transform ${_abierta ? 'rotate-180' : ''}">▾</span>` : ''}</button><div class="${_clsGrid}" style="${_abierta ? '' : 'display:none'}">`;
           _seccionAbierta = true;
         }
         const stockNum = (!p.es_combo && p.stock !== null && p.stock !== undefined) ? parseInt(p.stock) : null;
@@ -480,6 +485,48 @@
         if (cuotasN >= 2) {
           const pr = Number(p.precio) || 0;
           badgeStock += `<span class="text-[9px] font-black bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-full">💳 ${cuotasN} cuotas sin interés${pr ? ' de ' + (typeof fmtPrecio === 'function' ? fmtPrecio(Math.round(pr / cuotasN)) : '$' + Math.round(pr / cuotasN)) : ''}</span>`;
+        }
+
+        if (compacto) {
+          const _ult = (comercioActivo.plan || 'gratis') === 'ultra';
+          const _suma = _ult && Number(p.puntos_suma) > 0, _canje = _ult && Number(p.puntos_canje) > 0;
+          const _ctl = 'p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition';
+          htmlAcc += `
+          <div class="clean-card rounded-2xl overflow-hidden relative flex flex-col ${!estaDisponible ? 'opacity-60' : ''} ${p.es_solo_promo ? 'border-dashed border-amber-300' : ''}">
+            <div class="cursor-pointer flex-1 flex flex-col" onclick="abrirVerProducto('${p.id}')">
+              <div class="relative aspect-square bg-slate-100">
+                ${p.imagen_url
+                  ? `<img loading="lazy" decoding="async" src="${esc(p.imagen_url)}" class="w-full h-full object-cover">`
+                  : `<div class="w-full h-full flex items-center justify-center text-slate-300"><i data-lucide="${esCombo ? 'tag' : 'image'}" class="w-9 h-9"></i></div>`}
+                ${_suma ? `<span class="absolute top-1.5 left-1.5 text-[9px] font-black bg-amber-100/95 text-amber-800 px-1.5 py-0.5 rounded-md shadow-sm">✨ +${esc(String(p.puntos_suma))}</span>` : ''}
+                ${_canje ? `<span class="absolute top-1.5 right-1.5 text-[9px] font-black bg-violet-100/95 text-violet-800 px-1.5 py-0.5 rounded-md shadow-sm">🎁 ${Number(p.puntos_canje)} pts</span>` : ''}
+                ${porcOff > 0 ? `<span class="absolute bottom-1.5 left-1.5 text-[10px] font-black bg-emerald-500 text-white px-1.5 py-0.5 rounded-md shadow-sm">${etiquetaDescuento(p, porcOff)}</span>` : ''}
+                ${p.imagen_url_2 ? '<span class="absolute bottom-1.5 right-1.5 text-[9px] font-black bg-slate-900/70 text-white px-1.5 py-0.5 rounded-md">📷 2</span>' : ''}
+                ${!estaDisponible ? '<span class="absolute inset-0 flex items-center justify-center bg-white/55 text-xs font-black text-rose-600 tracking-wide">AGOTADO</span>' : ''}
+              </div>
+              <div class="p-2.5 flex flex-col gap-1 flex-1">
+                <h4 class="font-bold text-[13px] leading-snug text-slate-900 break-words" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.titulo)}</h4>
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                  <p class="text-base font-black text-brand-600 whitespace-nowrap">${precioTextoPromo(p)}</p>
+                  ${oferta ? `<span class="text-[11px] font-bold text-slate-400 line-through">${fmtPrecio(oferta.antes)}</span>` : ''}
+                </div>
+                ${chipsTallesProducto(p)}
+                ${p.descripcion ? `<p class="text-[11px] text-slate-500 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis">${esc(p.descripcion)}</p>` : ''}
+                ${cuotasN >= 2 ? `<span class="text-[10px] font-black text-sky-700">💳 ${cuotasN} cuotas sin interés</span>` : ''}
+                ${esTurno && window.nvResResumenTurno ? `<p class="text-[10px] font-bold text-emerald-700">📅 ${esc(nvResResumenTurno(p))}</p>` : ''}
+              </div>
+            </div>
+            ${esDuenio ? `
+            <div class="flex items-center justify-between gap-0.5 flex-wrap px-1.5 py-1.5 border-t border-slate-100 bg-slate-50/70">
+              <button onclick="cambiarOrdenProducto('${p.id}', 'arriba')" title="Subir" class="${_ctl}"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+              <button onclick="cambiarOrdenProducto('${p.id}', 'abajo')" title="Bajar" class="${_ctl}"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+              <button onclick="${esCombo ? `prepararEditarPromo('${p.id}')` : `prepararEditarProducto('${p.id}')`}" title="Editar" class="${_ctl}"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+              ${esCombo ? '' : `<button onclick="nvDuplicarProducto('${p.id}')" title="Duplicar" class="${_ctl}"><i data-lucide="copy" class="w-4 h-4"></i></button>`}
+              <button onclick="eliminarProducto('${p.id}')" title="Eliminar" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              <button onclick="toggleStockExpress('${p.id}', ${p.disponible !== false})" class="w-full mt-1 text-[10px] font-black px-2 py-1.5 rounded-lg border transition ${p.disponible !== false ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}">${p.disponible !== false ? 'Marcar agotado' : 'Volver a vender'}</button>
+            </div>` : ''}
+          </div>`;
+          return;
         }
 
         htmlAcc += `

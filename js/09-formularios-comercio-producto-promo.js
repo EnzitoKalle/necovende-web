@@ -318,7 +318,18 @@
       if (img) img.src = url || '';
       if (box) { box.classList.toggle('hidden', !url); box.classList.toggle('flex', !!url); }
     }
-    function nvQuitarFoto2() { nvFoto2Mostrar(''); const f = document.getElementById('prod-imagen-2'); if (f) f.value = ''; }
+    function nvQuitarFoto2() { nvFoto2Mostrar(''); }
+    // Máximo 2 fotos en el mismo selector
+    function nvLimitarFotos(inp) {
+      const msg = document.getElementById('prod-fotos-sel');
+      let files = [...inp.files];
+      if (files.length > 2) {
+        files = files.slice(0, 2);
+        try { const dt = new DataTransfer(); files.forEach(f => dt.items.add(f)); inp.files = dt.files; } catch (e) {}
+        if (typeof mostrarToast === 'function') mostrarToast('El máximo son 2 fotos: se tomaron las dos primeras.');
+      }
+      if (msg) msg.textContent = files.length ? '✓ ' + files.length + (files.length === 1 ? ' foto elegida' : ' fotos elegidas') : '';
+    }
 
     async function prepararModalProducto(comercioId, nombreComercio) {
       const comercio = comerciosGlobales.find(c => c.id === comercioId);
@@ -384,6 +395,7 @@
       document.getElementById('subtitulo-comercio-prod').innerText = `Publicando en: ${nombreComercio} (${plan.toUpperCase()})`;
       document.getElementById('btn-guardar-producto').innerText = 'Publicar Producto';
       document.getElementById('help-imagen-edit').innerText = '';
+      { const _m = document.getElementById('prod-fotos-sel'); if (_m) _m.textContent = ''; }
 
       abrirModal('modal-producto');
     }

@@ -207,16 +207,14 @@
       const esOrigenPromo = document.getElementById('prod-es-origen-promo').value === 'true';
 
       let imagen_url = imgExistente;
-      if (fileInput.files.length > 0) {
-        const subida = await subirImagen(fileInput);
+      let imagen_url_2 = (document.getElementById('prod-imagen-2-existente') || {}).value || '';
+      // Un solo selector con hasta 2 fotos: si se eligen nuevas, reemplazan las actuales
+      const _fotos = [...fileInput.files].slice(0, 2);
+      if (_fotos.length > 0) {
+        const subida = await subirImagen({ files: [_fotos[0]] });
         if (subida) imagen_url = subida;
-      }
-      const img2Existente = (document.getElementById('prod-imagen-2-existente') || {}).value || '';
-      const fileInput2 = document.getElementById('prod-imagen-2');
-      let imagen_url_2 = img2Existente;
-      if (fileInput2 && fileInput2.files.length > 0) {
-        const subida2 = await subirImagen(fileInput2);
-        if (subida2) imagen_url_2 = subida2;
+        imagen_url_2 = '';
+        if (_fotos[1]) { const subida2 = await subirImagen({ files: [_fotos[1]] }); if (subida2) imagen_url_2 = subida2; }
       }
 
       const requiereSabores = document.getElementById('prod-requiere-sabores').checked;
