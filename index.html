@@ -319,7 +319,7 @@
         <h3 id="legal-titulo" class="text-lg font-black text-slate-900"></h3>
         <button onclick="cerrarModal('modal-legal')" type="button" class="p-1 rounded-full text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <p id="legal-texto" class="text-xs text-slate-600 leading-relaxed"></p>
+      <p id="legal-texto" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line"></p>
     </div>
   </div>
 
@@ -863,7 +863,11 @@
               <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> ¿No encontrás tu categoría? Escribila acá abajo:
             </label>
             <input type="text" id="comercio-categoria-nueva" placeholder="Ej: Alquiler de Kayaks o Cabañas" class="w-full clean-input px-3 py-2 rounded-xl text-xs font-semibold bg-white">
-            <p class="text-[10px] text-slate-400">Al solicitar el alta, esta categoría se incluirá automáticamente en el mensaje de WhatsApp para que los administradores la creen.</p>
+            <div class="flex flex-col gap-1.5 text-[11px] font-semibold text-slate-700 pt-1">
+              <label class="flex items-center gap-2"><input type="radio" name="tipo-cat-nueva" value="sub" checked> Es una subcategoría dentro del rubro que elegí arriba</label>
+              <label class="flex items-center gap-2"><input type="radio" name="tipo-cat-nueva" value="rubro"> Es un rubro general nuevo (mi rubro no está en la lista)</label>
+            </div>
+            <p class="text-[10px] text-slate-400">Al solicitar el alta, esto se incluirá automáticamente en el mensaje de WhatsApp para que los administradores la creen.</p>
           </div>
         </div>
 

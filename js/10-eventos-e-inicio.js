@@ -179,7 +179,10 @@
             mensajeAlta += `• Subcategorías elegidas: *${subcategoriasVal.join(', ')}*\n`;
           }
           if (categoriaNuevaEscrita) {
-            mensajeAlta += `• 📌 SOLICITO CATEGORÍA NUEVA: *${categoriaNuevaEscrita}*\n`;
+            const _tipoCat = (document.querySelector('input[name="tipo-cat-nueva"]:checked') || {}).value === 'rubro';
+            mensajeAlta += _tipoCat
+              ? `• 📌 SOLICITO RUBRO (CATEGORÍA GENERAL) NUEVO: *${categoriaNuevaEscrita}*\n`
+              : `• 📌 SOLICITO SUBCATEGORÍA NUEVA: *${categoriaNuevaEscrita}* (dentro de ${catPrincipalVal})\n`;
           }
           mensajeAlta += `• Alias de pago: *${aliasMpVal || 'No especificado'}*\n`;
           mensajeAlta += `• Titular: *${titularAliasVal || 'No especificado'}*\n\n¿Qué me faltaría para que activen mi comercio?`;
