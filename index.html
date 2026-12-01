@@ -640,20 +640,20 @@
 
   <!-- MODAL: Ver Producto Ampliado -->
   <div id="modal-ver-producto" class="modal-bottom-sheet fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
-    <div class="clean-modal rounded-3xl w-full max-w-md overflow-hidden shadow-2xl relative text-slate-800">
+    <div class="clean-modal rounded-3xl w-full max-w-md overflow-hidden shadow-2xl relative text-slate-800 flex flex-col" style="max-height:92vh;max-height:92dvh">
       <button onclick="cerrarModal('modal-ver-producto')" type="button" class="absolute top-3 right-3 bg-white/90 hover:bg-white text-slate-700 p-2 rounded-full backdrop-blur-md transition z-10 shadow-sm border border-slate-200">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
-      <div class="bg-slate-100 relative min-h-[260px] flex items-center justify-center border-b border-slate-200 overflow-hidden">
-        <img id="view-prod-img" src="" class="w-full h-72 object-cover hidden">
+      <div class="bg-slate-100 relative min-h-[200px] flex-none flex items-center justify-center border-b border-slate-200 overflow-hidden">
+        <img id="view-prod-img" src="" class="w-full h-60 sm:h-72 object-cover hidden">
         <div id="view-prod-no-img" class="text-slate-400 flex flex-col items-center gap-2">
           <i data-lucide="image-off" class="w-10 h-10"></i>
           <span class="text-xs font-bold">Sin imagen para mostrar</span>
         </div>
       </div>
 
-      <div class="p-6 space-y-4">
+      <div class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0" style="-webkit-overflow-scrolling:touch;overscroll-behavior:contain">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 id="view-prod-titulo" class="text-xl font-black text-slate-900 leading-snug"></h3>
@@ -675,12 +675,15 @@
           <input type="text" id="view-prod-nota" maxlength="120" placeholder="Ej: sin cebolla, bien cocido..." class="w-full clean-input px-3.5 py-2.5 rounded-xl text-xs font-semibold">
         </div>
 
-        <button id="view-prod-btn-agregar" class="w-full bg-gradient-to-r from-brand-500 to-amber-500 hover:from-brand-600 hover:to-amber-600 text-white font-black py-4 rounded-2xl text-sm shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2">
-          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Agregar al Carrito
-        </button>
-        
         <button type="button" onclick="compartirProductoActual()" class="w-full text-xs font-bold text-slate-500 hover:text-brand-600 py-1 transition flex items-center justify-center gap-1.5">
           <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Compartir este producto
+        </button>
+      </div>
+
+      <!-- El botón queda siempre a la vista, aunque el contenido sea largo o la pantalla chica -->
+      <div class="flex-none px-6 pt-3 border-t border-slate-200" style="padding-bottom:max(1rem,env(safe-area-inset-bottom))">
+        <button id="view-prod-btn-agregar" class="w-full bg-gradient-to-r from-brand-500 to-amber-500 hover:from-brand-600 hover:to-amber-600 text-white font-black py-4 rounded-2xl text-sm shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Agregar al Carrito
         </button>
       </div>
     </div>

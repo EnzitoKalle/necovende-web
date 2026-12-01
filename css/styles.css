@@ -77,7 +77,8 @@
       .modal-bottom-sheet > div {
         border-bottom-left-radius: 0 !important;
         border-bottom-right-radius: 0 !important;
-        max-height: 88vh !important;
+        max-height: 92vh !important;
+        max-height: 92dvh !important;
       }
     }
   
